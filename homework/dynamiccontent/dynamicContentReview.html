@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WDV321 Advanced JavaScript</title>
+<style>
+        body {
+            background-color: darkgoldenrod;
+            font-family: Arial, sans-serif;
+        }
+        #container {
+            width: 80%;
+            margin-left: auto;
+            margin-right: auto;
+            background-color: bisque;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .displayGameLibrary {
+            margin-top: 20px;
+            padding: 15px;
+            border: thin solid black;
+            background-color: blanchedalmond;
+            border-radius: 5px;
+        }
+        #libraryOutput {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .game-card {
+            background-color: #fff;
+            border: 1px solid #8b4513;
+            border-radius: 6px;
+            padding: 12px;
+            width: 260px;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+        }
+        .game-card h4 {
+            margin: 0 0 8px 0;
+            color: darkgoldenrod;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 4px;
+        }
+        .game-card p {
+            margin: 4px 0;
+            font-size: 0.9em;
+        }
+        .error {
+            color: red;
+            font-weight: bold;
+            font-size: 0.9em;
+            margin-left: 8px;
+        }
+        footer p {
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+
+
+<script>
+    const gameTypes = ["board", "video", "tabletop", "rpg"];
+    const gameTypeAbb = ['b', 'v', 't', 'r'];
+    const gameDifficulty = ["Easy", "Moderate", "Difficult", "Hard"];
+    const gameOptions = ["Good for Kids", "Multiplayer", "Fast Play", "Long Game", "Solitare"];
+
+    class Game {
+        constructor(name, type, players, difficulty, options) {
+            this.name = name;
+            this.type = type;
+            this.players = players;
+            this.difficulty = difficulty;
+            this.options = options;
+        }
+    }
+
+    const gameLibrary = {
+        games: [],
+        addGame: function(gameObj) {
+            this.games.push(gameObj);
+        },
+        clearLibrary: function() {
+            this.games = [];
+        }
+    };
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const paragraphs = document.querySelectorAll("form fieldset p");
+        const difficultyP = paragraphs[3];
+        const optionsP = paragraphs[4];
+
+        const typeSelect = document.getElementById("gameType");
+        gameTypes.forEach((type, index) => {
+            const option = document.createElement("option");
+            option.value = gameTypeAbb[index];
+            option.textContent = type.charAt(0).toUpperCase() + type.slice(1);
+            typeSelect.appendChild(option);
+        });
+
+        difficultyP.appendChild(document.createElement("br"));
+        gameDifficulty.forEach((diff) => {
+            const radio = document.createElement("input");
+            radio.type = "radio";
+            radio.name = "gameDifficulty";
+            radio.value = diff;
+            radio.id = "diff_" + diff;
+
+            const label = document.createElement("label");
+            label.htmlFor = "diff_" + diff;
+            label.textContent = diff + " ";
+
+            difficultyP.appendChild(radio);
+            difficultyP.appendChild(label);
+        });
+
+        optionsP.appendChild(document.createElement("br"));
+        gameOptions.forEach((opt) => {
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.name = "gameOptions";
+            checkbox.value = opt;
+            checkbox.id = "opt_" + opt.replace(/\s+/g, '');
+
+            const label = document.createElement("label");
+            label.htmlFor = checkbox.id;
+            label.textContent = opt + " ";
+
+            optionsP.appendChild(checkbox);
+            optionsP.appendChild(label);
+        });
+
+        const footerP = document.querySelector("footer p");
+        footerP.textContent = footerP.textContent.replace("YYYY", new Date().getFullYear());
+
+        const form = document.querySelector("form");
+        const displayBtn = document.querySelector('input[value="Display Game Library"]');
+        const newGameBtn = document.querySelector('input[value="New Game"]');
+        const startOverBtn = document.querySelector('input[value="Start Over"]');
+        const librarySection = document.querySelector(".displayGameLibrary");
+
+        const outputDiv = document.createElement("div");
+        outputDiv.id = "libraryOutput";
+        librarySection.appendChild(outputDiv);
+
+        form.addEventListener("submit", function(event) {
+            event.preventDefault();
+            clearErrors();
+
+            if (validateForm(paragraphs)) {
+                const name = document.getElementById("gameName").value.trim();
+                const typeText = typeSelect.options[typeSelect.selectedIndex].text;
+                const typeVal = typeSelect.value;
+                const players = parseInt(document.getElementById("gamePlayers").value.trim(), 10);
+                const difficulty = document.querySelector('input[name="gameDifficulty"]:checked').value;
+
+                const selectedOptions = [];
+                document.querySelectorAll('input[name="gameOptions"]:checked').forEach((cb) => {
+                    selectedOptions.push(cb.value);
+                });
+
+                const newGame = new Game(name, `${typeText} (${typeVal})`, players, difficulty, selectedOptions);
+                console.log("New Game Added:", newGame);
+
+                gameLibrary.addGame(newGame);
+                console.log("Current Game Library:", gameLibrary);
+
+                form.reset();
+            }
+        });
+
+        displayBtn.addEventListener("click", function(event) {
+            event.preventDefault();
+            renderGameLibrary(outputDiv);
+        });
+
+        // New Game
+        newGameBtn.addEventListener("click", function() {
+            clearErrors();
+        });
+
+        // Start Over
+        startOverBtn.addEventListener("click", function() {
+            clearErrors();
+            gameLibrary.clearLibrary();
+            outputDiv.innerHTML = "";
+            console.clear();
+            console.log("Library and display cleared:", gameLibrary);
+        });
+    });
+
+    function validateForm(paragraphs) {
+        let isValid = true;
+
+        const nameInput = document.getElementById("gameName").value.trim();
+        if (nameInput === "") {
+            showError(paragraphs[0], "Game Name is required.");
+            isValid = false;
+        } else if (nameInput.length > 50) {
+            showError(paragraphs[0], "Game Name cannot exceed 50 characters.");
+            isValid = false;
+        }
+
+        if (document.getElementById("gameType").value === "") {
+            showError(paragraphs[1], "Please select a Game Type.");
+            isValid = false;
+        }
+
+        const playersRaw = document.getElementById("gamePlayers").value.trim();
+        const playersNum = Number(playersRaw);
+        if (playersRaw === "" || isNaN(playersNum) || !Number.isInteger(playersNum) || playersNum < 1 || playersNum > 20) {
+            showError(paragraphs[2], "Enter a whole number between 1 and 20.");
+            isValid = false;
+        }
+
+        if (!document.querySelector('input[name="gameDifficulty"]:checked')) {
+            showError(paragraphs[3], "Please select a Difficulty Rating.");
+            isValid = false;
+        }
+
+        const checkedOptions = Array.from(document.querySelectorAll('input[name="gameOptions"]:checked')).map(cb => cb.value);
+        if (checkedOptions.includes("Fast Play") && checkedOptions.includes("Long Game")) {
+            showError(paragraphs[4], '"Fast Play" and "Long Game" cannot both be selected.');
+            isValid = false;
+        }
+
+        return isValid;
+    }
+
+    function showError(targetParagraph, message) {
+        const span = document.createElement("span");
+        span.className = "error";
+        span.style.color = "red";
+        span.style.fontWeight = "bold";
+        span.style.marginLeft = "8px";
+        span.textContent = message;
+        targetParagraph.appendChild(span);
+    }
+
+    function clearErrors() {
+        document.querySelectorAll(".error").forEach(el => el.remove());
+    }
+
+    function renderGameLibrary(outputDiv) {
+        outputDiv.innerHTML = "";
+
+        if (gameLibrary.games.length === 0) {
+            outputDiv.innerHTML = "<p>No games in the library yet.</p>";
+            return;
+        }
+
+        gameLibrary.games.forEach((game) => {
+            const card = document.createElement("div");
+            card.className = "game-card";
+            const optionsText = game.options.length > 0 ? game.options.join(", ") : "None";
+
+            card.innerHTML = `
+                <h4>${escapeHTML(game.name)}</h4>
+                <p><strong>Type:</strong> ${escapeHTML(game.type)}</p>
+                <p><strong>Players:</strong> ${game.players}</p>
+                <p><strong>Difficulty:</strong> ${escapeHTML(game.difficulty)}</p>
+                <p><strong>Options:</strong> ${escapeHTML(optionsText)}</p>
+            `;
+            outputDiv.appendChild(card);
+        });
+    }
+
+    function escapeHTML(str) {
+        const div = document.createElement("div");
+        div.textContent = str;
+        return div.innerHTML;
+    }
+</script>
+</head>
+<body>
+    <div id="container">
+        <header>
+            <h1>WDV321 Advanced JavaScript</h1>
+        </header>
+        <main>
+            <h2>Unit-1 JavaScript Review Project</h2>
+            <form method="" action="#">
+                <fieldset>
+                    <legend>Game Input</legend>
+                    <p>
+                        <label for="gameName">Game Name:</label>
+                        <input type="text" id="gameName" name="gameName" placehoder="Game Name">
+                    </p>
+                    <p>
+                        <label for="gameType">Game Type:</label>
+                        <select id="gameType" name="gameType">
+                            <option value="">Select a Game Type</option>
+                        </select>
+                    </p>
+                    <p>
+                        <label for="gamePlayers">Number of Players:</label>
+                        <input type="text" id="gamePlayers" name="gamePlayers">
+                    </p>
+                    <p>
+                        Difficulty Rating:
+                    </p>
+                    <p>
+                        Game Options:
+                    </p>
+
+                    <p>
+                        <input type="submit" value="Add Game to Library">
+                        <input type="reset" value="New Game">
+                        <input type="submit" value="Display Game Library">
+                    </p>
+                    <p>
+                        <input type="reset" value="Start Over">
+                    </p>
+                </fieldset>
+            </form>
+
+            <section class="displayGameLibrary">
+                <h3>Game Library</h3>
+            </section>
+
+            <div id="instructionsBox">
+                <h3>Instructions:</h3>
+                <p>
+                    Dynamic Content:
+                    <ol>
+                        <li>Use the provided arrays to dynamically populate the Game Type. Include the abbreviations as value attritubes.</li>
+                        <li>Use the provided array to dynamically create a set of radio buttons for Diffulty Rating.</li>
+                        <li>Use the provided array to dynamically create a set of checkboxes for Game Options.</li>
+                        <li>Dynamically load the Copyright year in the footer so that is always the current year.</li>
+                    </ol>
+                </p>
+                <p>
+                    Data Validation:
+                    <ol>
+                        <li>Game Name - cannot be blank, max 50 characters</li>
+                        <li>Game Type - one must be selected</li>
+                        <li>Number of Players - must be numeric, 1+, max of 20, whole number</li>
+                        <li>Difficulty Rating - one must be selected</li>
+                        <li>Game Options:  Some, none or all may be selected</li>
+                        <li>Game Options: "Fast Play" and "Long Game" cannot both be selected</li>
+                    </ol>
+                </p>
+                <p>
+                    Data Storage:
+                    <ol>
+                        <li>Create an object called game for storing the game information. Use a class or object literal.</li>
+                        <li>The game object must allow for any/all selected content.</li>
+                        <li>Create an object called gameLibrary. It will store an array of game objects.</li>
+                    </ol>
+                </p>
+                <p>
+                    Form Processing:
+                    <ol>
+                        <li>When the form is submitted by the "Add Game to Library" AND all fields pass validations gather the form data.</li>
+                        <li>Load the game data into a game object</li>
+                        <li>Display the game object in the console</li>
+                        <li>Add the game object to the gameLibrary</li>
+                        <li>Display the gameLibrary in the console</li>
+                        <li>"New Game" button should clear the form entries</li>
+                        <li>"Start Over" button should clear the form, the display and the data.</li>
+                    </ol>
+                </p>
+                <p>
+                    Display Game Library:
+                    <ol>
+                        <li>When the "Display Game Library" button is clicked display each game in the game library in the Game Library Area.</li>
+                        <li>Design your own layout and styling for to display the games.</li>
+                    </ol>
+                </p>
+            </div>
+        </main>
+        <footer>
+            <p>Copyright YYYY DMACC All rights reserved.</p>
+        </footer>
+    </div>
+</body>
+</html>
