@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Recipe Book - Home</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="container nav-content">
+            <h1>🍳 Recipe Book</h1>
+            <nav>
+                <a href="index.html" class="active">Home</a>
+                <a href="input.html">+ Add Recipe</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main-layout">
+        <aside class="recipe-selector">
+            <h2>Available Recipes</h2>
+            <p class="subtitle">Select a recipe to view details</p>
+            <div id="recipe-list" class="recipe-cards">
+            </div>
+        </aside>
+
+        <section id="recipe-display" class="recipe-view">
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

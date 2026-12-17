@@ -1,0 +1,284 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, sans-serif;
+}
+
+body {
+    background: #f8f9fa;
+    color: #222;
+    line-height: 1.5;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+.navbar {
+    background: #fff;
+    border-bottom: 1px solid #ddd;
+    padding: 12px 0;
+    margin-bottom: 20px;
+}
+
+.nav-content,
+.recipe-title-row,
+.accordion-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.navbar h1 {
+    color: #e65100;
+    font-size: 1.35rem;
+}
+
+.navbar nav a {
+    text-decoration: none;
+    color: #222;
+    font-weight: 600;
+    margin-left: 10px;
+    padding: 6px 10px;
+    border-radius: 5px;
+}
+
+.navbar nav a.active,
+.navbar nav a:hover,
+.scale-btn.active,
+.scale-btn:hover {
+    background: #e65100;
+    color: #fff;
+}
+
+.main-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 16px;
+    align-items: start;
+    padding-bottom: 32px;
+}
+
+.recipe-selector,
+.recipe-view,
+.form-container {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 16px;
+}
+
+.form-container {
+    max-width: 720px;
+    margin: 0 auto 32px;
+}
+
+.subtitle,
+.recipe-card-info span {
+    color: #666;
+    font-size: 0.85rem;
+}
+
+.recipe-cards {
+    display: grid;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.recipe-card-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.recipe-card-item.selected,
+.recipe-card-item:hover {
+    border-color: #e65100;
+    background: #fff3e0;
+}
+
+.recipe-card-item img {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.recipe-header,
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.recipe-hero-img {
+    width: 100%;
+    height: 230px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.recipe-meta,
+.serving-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin: 10px 0;
+}
+
+.badge {
+    background: #eee;
+    padding: 3px 9px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.servings-control,
+.dynamic-section {
+    background: #f8f9fa;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    padding: 10px;
+    margin: 12px 0;
+}
+
+.scale-btn {
+    padding: 5px 10px;
+    border: 1px solid #e65100;
+    background: #fff;
+    color: #e65100;
+    border-radius: 5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.serving-buttons .custom-servings-input {
+    width: 70px;
+    padding: 5px;
+}
+
+.accordion-section {
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    margin-bottom: 8px;
+}
+
+.accordion-header {
+    width: 100%;
+    background: #f8f9fa;
+    border: none;
+    padding: 10px 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.accordion-content {
+    display: none;
+    padding: 14px;
+    border-top: 1px solid #ddd;
+}
+
+.accordion-content.open {
+    display: block;
+}
+
+.ingredient-list,
+.instruction-list {
+    padding-left: 20px;
+}
+
+.qty-highlight {
+    font-weight: 700;
+    color: #e65100;
+}
+
+.form-group {
+    margin-bottom: 12px;
+}
+
+label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 7px 9px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.dynamic-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.btn {
+    padding: 7px 12px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    display: inline-block;
+}
+
+.btn-primary {
+    background: #e65100;
+    color: #fff;
+}
+
+.btn-secondary {
+    background: #333;
+    color: #fff;
+}
+
+.btn-outline {
+    background: #fff;
+    color: #222;
+    border-color: #ccc;
+}
+
+.btn-danger {
+    background: #d63031;
+    color: #fff;
+}
+
+.error-msg {
+    color: #d63031;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+@media (max-width: 800px) {
+    .main-layout,
+    .recipe-header,
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .dynamic-row {
+        flex-direction: column;
+    }
+
+    .dynamic-row input,
+    .dynamic-row select {
+        flex: none !important;
+        width: 100%;
+    }
+}

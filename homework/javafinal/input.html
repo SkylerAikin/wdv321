@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Recipe Book - Add Recipe</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="container nav-content">
+            <h1>🍳 Recipe Book</h1>
+            <nav>
+                <a href="index.html">Home</a>
+                <a href="input.html" class="active">+ Add Recipe</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="form-container">
+            <h2 id="form-title">Add a New Recipe</h2>
+            <form id="recipe-form" novalidate>
+                <input type="hidden" id="edit-recipe-id">
+
+                <div class="form-group">
+                    <label for="recipe-name">Recipe Name *</label>
+                    <input type="text" id="recipe-name" required placeholder="e.g., Classic Pancakes">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="recipe-image">Select Image *</label>
+                        <select id="recipe-image" required>
+                            <option value="">-- Choose a Dish Image --</option>
+                            <option value="default_photos/Breakfast.jpg">Breakfast</option>
+                            <option value="default_photos/healthyBowl.jpg">Healthy Bowl</option>
+                            <option value="default_photos/Italian.jpg">Italian</option>
+                            <option value="default_photos/BBQ.jpg">BBQ</option>
+                            <option value="default_photos/Dessert.jpg">Dessert</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="recipe-difficulty">Difficulty *</label>
+                        <select id="recipe-difficulty" required>
+                            <option value="Easy">Easy</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Hard">Hard</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="recipe-servings">Base Servings *</label>
+                        <input type="number" id="recipe-servings" min="1" max="50" required placeholder="e.g., 4">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="recipe-time">Prep & Cook Time *</label>
+                        <input type="text" id="recipe-time" required placeholder="e.g., 30 mins">
+                    </div>
+                </div>
+
+                <!-- Dynamic Ingredients Section -->
+                <div class="dynamic-section">
+                    <h3>Ingredients *</h3>
+                    <p class="hint">Add in numbers without halves so 1.5 instead of 1 1/2.</p>
+                    <div id="ingredients-inputs"></div>
+                    <button type="button" id="add-ingredient-btn" class="btn btn-secondary">+ Add Ingredient</button>
+                </div>
+
+                <!-- Dynamic Instructions Section -->
+                <div class="dynamic-section">
+                    <h3>Instructions *</h3>
+                    <div id="instructions-inputs"></div>
+                    <button type="button" id="add-instruction-btn" class="btn btn-secondary">+ Add Step</button>
+                </div>
+
+                <div id="form-error" class="error-msg"></div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save Recipe</button>
+                    <a href="index.html" class="btn btn-outline">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
